@@ -79,7 +79,7 @@ const installCmdPath = posix.join("files", node.path);
 
 <BaseLayout title={node.path} description={`${node.type} · ${node.path}`}>
   <div class="grid gap-8 md:grid-cols-[260px_1fr]">
-    <aside class="md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto">
+    <aside class="md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:overflow-y-auto">
       <div class="rounded border border-default surface p-2 text-xs">
         <FileTree nodes={tree} currentPath={node.path} />
       </div>

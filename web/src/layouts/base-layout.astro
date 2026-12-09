@@ -26,13 +26,18 @@ const fullTitle = title === "dotfiles" ? "dotfiles" : `${title} · dotfiles`;
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/logo.svg" />
+    <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      const theme = localStorage.getItem("theme") || "dark";
-      if (theme === "dark") document.documentElement.classList.add("dark");
+      // A stored choice wins; otherwise follow the system preference.
+      const stored = localStorage.getItem("theme");
+      const theme =
+        stored ?? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+      document.documentElement.classList.toggle("dark", theme === "dark");
+      document.querySelector('meta[name="color-scheme"]').content = theme;
     </script>
   </head>
   <body
-    class="mx-auto flex min-h-screen min-w-[320px] max-w-4xl flex-col bg-[rgb(var(--bg))] px-4 pt-10 font-jetbrains text-sm text-[rgb(var(--foreground))] antialiased sm:px-8"
+    class="mx-auto flex min-h-dvh min-w-[320px] max-w-4xl flex-col bg-[rgb(var(--bg))] px-4 pt-10 font-jetbrains text-sm text-[rgb(var(--foreground))] antialiased sm:px-8"
   >
     <SiteHeader />
     <main id="main" class="flex-grow">

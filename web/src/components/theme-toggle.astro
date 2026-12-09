@@ -4,7 +4,8 @@
 <button
   id="theme-toggle"
   type="button"
-  aria-label="Toggle theme"
+  aria-label="Dark theme"
+  aria-pressed="true"
   class="rounded p-1 hover:bg-[rgb(var(--surface))]"
 >
   <svg
@@ -46,20 +47,27 @@
   const btn = document.getElementById("theme-toggle");
   const sun = document.getElementById("theme-icon-sun");
   const moon = document.getElementById("theme-icon-moon");
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  const prefersLight = matchMedia("(prefers-color-scheme: light)");
+
+  const systemTheme = () => (prefersLight.matches ? "light" : "dark");
 
   const apply = (theme: string) => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-      sun?.classList.remove("hidden");
-      moon?.classList.add("hidden");
-    } else {
-      document.documentElement.classList.remove("dark");
-      sun?.classList.add("hidden");
-      moon?.classList.remove("hidden");
-    }
+    const dark = theme === "dark";
+    document.documentElement.classList.toggle("dark", dark);
+    // Native controls and scrollbars follow the page, not the system.
+    if (meta) meta.content = theme;
+    sun?.classList.toggle("hidden", !dark);
+    moon?.classList.toggle("hidden", dark);
+    btn?.setAttribute("aria-pressed", String(dark));
   };
 
-  apply(localStorage.getItem("theme") || "dark");
+  apply(localStorage.getItem("theme") ?? systemTheme());
+
+  // Until the user picks a theme, keep up with system changes.
+  prefersLight.addEventListener("change", () => {
+    if (!localStorage.getItem("theme")) apply(systemTheme());
+  });
 
   btn?.addEventListener("click", () => {
     const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
